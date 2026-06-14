@@ -1,0 +1,789 @@
+-- Roblox LocalScript: Universal Text-Box Scraper Spoofer
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+
+-- Create Main ScreenGui Container
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VoidHubSpooferGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Enabled = true 
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 9999999 
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Full-screen cover shield
+local CoreGuiBlindfold = Instance.new("Frame")
+CoreGuiBlindfold.Name = "CoreGuiBlindfold"
+CoreGuiBlindfold.Size = UDim2.new(1, 0, 1, 0)
+CoreGuiBlindfold.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CoreGuiBlindfold.BackgroundTransparency = 1 
+CoreGuiBlindfold.ZIndex = 90 
+CoreGuiBlindfold.Visible = false
+CoreGuiBlindfold.Parent = ScreenGui
+
+--- ==========================================
+--- 1. CONFIG PANEL (SPOOFER MENU)
+--- ==========================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 560, 0, 400)
+MainFrame.Position = UDim2.new(0.5, -280, 0.5, -200)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 17, 22) 
+MainFrame.BorderSizePixel = 0
+MainFrame.ZIndex = 100
+MainFrame.Active = true 
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+-- Dragging Logic Implementation
+local dragging, dragInput, dragStart, startPos
+local function updateDrag(input)
+	local delta = input.Position - dragStart
+	MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+MainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = MainFrame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		updateDrag(input)
+	end
+end)
+
+local HeaderText = Instance.new("TextLabel")
+HeaderText.Size = UDim2.new(0, 300, 0, 45)
+HeaderText.Position = UDim2.new(0, 24, 0, 16)
+HeaderText.Text = "VOIDHUB\n<font size='13' color='rgb(110,115,125)'>+1 Speed Keyboard Escape</font>"
+HeaderText.RichText = true
+HeaderText.TextXAlignment = Enum.TextXAlignment.Left
+HeaderText.TextColor3 = Color3.fromRGB(255, 255, 255)
+HeaderText.Font = Enum.Font.GothamBold
+HeaderText.TextSize = 18
+HeaderText.BackgroundTransparency = 1
+HeaderText.ZIndex = 100
+HeaderText.Parent = MainFrame
+
+local ProfileBox = Instance.new("Frame")
+ProfileBox.Size = UDim2.new(0, 160, 0, 60)
+ProfileBox.Position = UDim2.new(0, 24, 0, 75)
+ProfileBox.BackgroundTransparency = 1
+ProfileBox.ZIndex = 100
+ProfileBox.Parent = MainFrame
+
+local ProfilePic = Instance.new("ImageLabel")
+ProfilePic.Size = UDim2.new(0, 48, 0, 48)
+ProfilePic.Position = UDim2.new(0, 0, 0.5, -24)
+ProfilePic.BackgroundColor3 = Color3.fromRGB(25, 27, 32)
+
+-- Real Profile Picture Integration
+pcall(function()
+	local thumbType = Enum.ThumbnailType.HeadShot
+	local thumbSize = Enum.ThumbnailSize.Size48x48
+	local content, isReady = Players:GetUserThumbnailAsync(LocalPlayer.UserId, thumbType, thumbSize)
+	ProfilePic.Image = content
+end)
+
+local PicCorner = Instance.new("UICorner")
+PicCorner.CornerRadius = UDim.new(1, 0)
+PicCorner.Parent = ProfilePic
+ProfilePic.ZIndex = 100
+ProfilePic.Parent = ProfileBox
+
+local DisplayLabel = Instance.new("TextLabel")
+DisplayLabel.Size = UDim2.new(1, -60, 0, 20)
+DisplayLabel.Position = UDim2.new(0, 58, 0, 12)
+DisplayLabel.Text = LocalPlayer.DisplayName
+DisplayLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+DisplayLabel.Font = Enum.Font.GothamBold
+DisplayLabel.TextSize = 15
+DisplayLabel.TextXAlignment = Enum.TextXAlignment.Left
+DisplayLabel.BackgroundTransparency = 1
+DisplayLabel.ZIndex = 100
+DisplayLabel.Parent = ProfileBox
+
+local UserLabel = Instance.new("TextLabel")
+UserLabel.Size = UDim2.new(1, -60, 0, 16)
+UserLabel.Position = UDim2.new(0, 58, 0, 28)
+UserLabel.Text = "@" .. LocalPlayer.Name
+UserLabel.TextColor3 = Color3.fromRGB(110, 115, 125)
+UserLabel.Font = Enum.Font.GothamMedium
+UserLabel.TextSize = 13
+UserLabel.TextXAlignment = Enum.TextXAlignment.Left
+UserLabel.BackgroundTransparency = 1
+UserLabel.ZIndex = 100
+UserLabel.Parent = ProfileBox
+
+local SidebarBtn = Instance.new("Frame")
+SidebarBtn.Size = UDim2.new(0, 150, 0, 42)
+SidebarBtn.Position = UDim2.new(0, 24, 0, 155)
+SidebarBtn.BackgroundColor3 = Color3.fromRGB(25, 27, 32)
+SidebarBtn.ZIndex = 100
+SidebarBtn.Parent = MainFrame
+
+local SideCorner = Instance.new("UICorner")
+SideCorner.CornerRadius = UDim.new(0, 6)
+SideCorner.Parent = SidebarBtn
+
+local SideAccent = Instance.new("Frame")
+SideAccent.Size = UDim2.new(0, 3, 0, 18)
+SideAccent.Position = UDim2.new(0, 0, 0.5, -9)
+SideAccent.BackgroundColor3 = Color3.fromRGB(45, 110, 245)
+SideAccent.BorderSizePixel = 0
+SideAccent.ZIndex = 100
+SideAccent.Parent = SidebarBtn
+
+local SideText = Instance.new("TextLabel")
+SideText.Size = UDim2.new(1, -20, 1, 0)
+SideText.Position = UDim2.new(0, 15, 0, 0)
+SideText.Text = "Spoofer"
+SideText.TextColor3 = Color3.fromRGB(255, 255, 255)
+SideText.Font = Enum.Font.GothamMedium
+SideText.TextSize = 14
+SideText.TextXAlignment = Enum.TextXAlignment.Left
+SideText.BackgroundTransparency = 1
+SideText.ZIndex = 100
+SideText.Parent = SidebarBtn
+
+local SpooferHeaderLabel = Instance.new("TextLabel")
+SpooferHeaderLabel.Size = UDim2.new(0, 200, 0, 20)
+SpooferHeaderLabel.Position = UDim2.new(0, 195, 0, 78)
+SpooferHeaderLabel.Text = "SPOOFER"
+SpooferHeaderLabel.TextColor3 = Color3.fromRGB(110, 115, 125)
+SpooferHeaderLabel.Font = Enum.Font.GothamBold
+SpooferHeaderLabel.TextSize = 12
+SpooferHeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpooferHeaderLabel.BackgroundTransparency = 1
+SpooferHeaderLabel.ZIndex = 100
+SpooferHeaderLabel.Parent = MainFrame
+
+local ContentBox = Instance.new("Frame")
+ContentBox.Size = UDim2.new(1, -220, 0, 54)
+ContentBox.Position = UDim2.new(0, 195, 0, 105)
+ContentBox.BackgroundColor3 = Color3.fromRGB(25, 27, 32)
+ContentBox.ZIndex = 100
+ContentBox.Parent = MainFrame
+
+local ContentCorner = Instance.new("UICorner")
+ContentCorner.CornerRadius = UDim.new(0, 6)
+ContentCorner.Parent = ContentBox
+
+local EnableText = Instance.new("TextLabel")
+EnableText.Size = UDim2.new(0.5, 0, 1, 0)
+EnableText.Position = UDim2.new(0, 16, 0, 0)
+EnableText.Text = "Enable Spoofer (Press R)"
+EnableText.TextColor3 = Color3.fromRGB(190, 195, 205)
+EnableText.Font = Enum.Font.GothamMedium
+EnableText.TextSize = 14
+EnableText.TextXAlignment = Enum.TextXAlignment.Left
+EnableText.BackgroundTransparency = 1
+EnableText.ZIndex = 100
+EnableText.Parent = ContentBox
+
+local ToggleSwitch = Instance.new("TextButton")
+ToggleSwitch.Size = UDim2.new(0, 44, 0, 22)
+ToggleSwitch.Position = UDim2.new(1, -60, 0.5, -11)
+ToggleSwitch.BackgroundColor3 = Color3.fromRGB(46, 204, 113) 
+ToggleSwitch.Text = ""
+ToggleSwitch.ZIndex = 100
+ToggleSwitch.Parent = ContentBox
+
+local SwitchCorner = Instance.new("UICorner")
+SwitchCorner.CornerRadius = UDim.new(1, 0)
+SwitchCorner.Parent = ToggleSwitch
+
+local SwitchCircle = Instance.new("Frame")
+SwitchCircle.Size = UDim2.new(0, 16, 0, 16)
+SwitchCircle.Position = UDim2.new(1, -19, 0.5, -8)
+SwitchCircle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+local CircleCorner = Instance.new("UICorner")
+CircleCorner.CornerRadius = UDim.new(1, 0)
+CircleCorner.Parent = SwitchCircle
+SwitchCircle.ZIndex = 100
+SwitchCircle.Parent = ToggleSwitch
+
+local CustomAmountBox = Instance.new("TextBox")
+CustomAmountBox.Size = UDim2.new(1, -220, 0, 40)
+CustomAmountBox.Position = UDim2.new(0, 195, 0, 170)
+CustomAmountBox.BackgroundColor3 = Color3.fromRGB(25, 27, 32)
+CustomAmountBox.Text = "" 
+CustomAmountBox.PlaceholderText = "Set target fake balance amount..."
+CustomAmountBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomAmountBox.Font = Enum.Font.GothamMedium
+CustomAmountBox.TextSize = 13
+CustomAmountBox.ClearTextOnFocus = false
+CustomAmountBox.ZIndex = 100
+CustomAmountBox.Parent = MainFrame
+
+local AmountCorner = Instance.new("UICorner")
+AmountCorner.CornerRadius = UDim.new(0, 6)
+AmountCorner.Parent = CustomAmountBox
+
+--- ==========================================
+--- 2. FAKE "BUY ITEM" PROMPT
+--- ==========================================
+local BuyPrompt = Instance.new("Frame")
+BuyPrompt.Name = "BuyPrompt"
+BuyPrompt.Size = UDim2.new(0, 480, 0, 230) 
+BuyPrompt.Position = UDim2.new(0.5, -240, 0.5, -115) 
+BuyPrompt.BackgroundColor3 = Color3.fromRGB(15, 17, 22) 
+BuyPrompt.BackgroundTransparency = 0
+BuyPrompt.BorderSizePixel = 0
+BuyPrompt.ZIndex = 200 
+BuyPrompt.Visible = false
+BuyPrompt.Parent = ScreenGui
+
+local BuyCorner = Instance.new("UICorner")
+BuyCorner.CornerRadius = UDim.new(0, 14)
+BuyCorner.Parent = BuyPrompt
+
+local BuyHeader = Instance.new("TextLabel")
+BuyHeader.Size = UDim2.new(0, 120, 0, 50)
+BuyHeader.Position = UDim2.new(0, 20, 0, 10)
+BuyHeader.Text = "Buy item"
+BuyHeader.TextColor3 = Color3.fromRGB(255, 255, 255)
+BuyHeader.Font = Enum.Font.GothamBold
+BuyHeader.TextSize = 22
+BuyHeader.TextXAlignment = Enum.TextXAlignment.Left
+BuyHeader.BackgroundTransparency = 1
+BuyHeader.ZIndex = 200
+BuyHeader.Parent = BuyPrompt
+
+local PromptCloseBtn = Instance.new("TextButton")
+PromptCloseBtn.Size = UDim2.new(0, 24, 0, 24)
+PromptCloseBtn.Position = UDim2.new(1, -44, 0, 23)
+PromptCloseBtn.BackgroundTransparency = 1
+PromptCloseBtn.Text = "X"
+PromptCloseBtn.TextColor3 = Color3.fromRGB(180, 185, 195)
+PromptCloseBtn.Font = Enum.Font.GothamMedium
+PromptCloseBtn.TextSize = 16
+PromptCloseBtn.ZIndex = 201
+PromptCloseBtn.Parent = BuyPrompt
+
+-- ROBALANCE LAYOUT (Using Auto-Scaling List Layouts)
+local BalanceContainer = Instance.new("Frame")
+BalanceContainer.Size = UDim2.new(0, 200, 0, 30)
+BalanceContainer.Position = UDim2.new(1, -260, 0, 20) 
+BalanceContainer.BackgroundTransparency = 1
+BalanceContainer.ZIndex = 200
+BalanceContainer.Parent = BuyPrompt
+
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.FillDirection = Enum.FillDirection.Horizontal
+ListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right 
+ListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ListLayout.Padding = UDim.new(0, 5) 
+ListLayout.Parent = BalanceContainer
+
+local BalanceIcon = Instance.new("ImageLabel")
+BalanceIcon.Size = UDim2.new(0, 16, 0, 16)
+BalanceIcon.Image = "rbxasset://textures/ui/common/robux_small.png"
+BalanceIcon.BackgroundTransparency = 1
+BalanceIcon.LayoutOrder = 1 
+BalanceIcon.ZIndex = 201
+BalanceIcon.Parent = BalanceContainer
+
+local RobuxBalanceLabel = Instance.new("TextLabel")
+RobuxBalanceLabel.Size = UDim2.new(0, 0, 1, 0) 
+RobuxBalanceLabel.AutomaticSize = Enum.AutomaticSize.X
+RobuxBalanceLabel.Text = "0"
+RobuxBalanceLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+RobuxBalanceLabel.Font = Enum.Font.GothamMedium
+RobuxBalanceLabel.TextSize = 16
+RobuxBalanceLabel.TextXAlignment = Enum.TextXAlignment.Left
+RobuxBalanceLabel.BackgroundTransparency = 1
+RobuxBalanceLabel.LayoutOrder = 2
+RobuxBalanceLabel.ZIndex = 201
+RobuxBalanceLabel.Parent = BalanceContainer
+
+local ItemImage = Instance.new("ImageLabel")
+ItemImage.Size = UDim2.new(0, 56, 0, 56)
+ItemImage.Position = UDim2.new(0, 28, 0, 75)
+ItemImage.BackgroundTransparency = 1
+ItemImage.Image = "rbxthumb://type=Asset&id=89134270834754&w=150&h=150"
+ItemImage.ZIndex = 200
+ItemImage.Parent = BuyPrompt
+
+local ItemNameText = Instance.new("TextLabel")
+ItemNameText.Size = UDim2.new(1, -140, 0, 22)
+ItemNameText.Position = UDim2.new(0, 98, 0, 77)
+ItemNameText.Text = "Admin Treadmill - Gift"
+ItemNameText.TextColor3 = Color3.fromRGB(255, 255, 255)
+ItemNameText.Font = Enum.Font.GothamBold
+ItemNameText.TextSize = 16
+ItemNameText.TextXAlignment = Enum.TextXAlignment.Left
+ItemNameText.BackgroundTransparency = 1
+ItemNameText.ZIndex = 200
+ItemNameText.Parent = BuyPrompt
+
+local CostContainer = Instance.new("Frame")
+CostContainer.Size = UDim2.new(0, 150, 0, 20)
+CostContainer.Position = UDim2.new(0, 98, 0, 103)
+CostContainer.BackgroundTransparency = 1
+CostContainer.ZIndex = 200
+CostContainer.Parent = BuyPrompt
+
+local CostIcon = Instance.new("ImageLabel")
+CostIcon.Size = UDim2.new(0, 14, 0, 14)
+CostIcon.Position = UDim2.new(0, 0, 0.5, -7)
+CostIcon.Image = "rbxasset://textures/ui/common/robux_small.png"
+CostIcon.BackgroundTransparency = 1
+CostIcon.ZIndex = 201
+CostIcon.Parent = CostContainer
+
+local ItemCostText = Instance.new("TextLabel")
+ItemCostText.Size = UDim2.new(1, -20, 1, 0)
+ItemCostText.Position = UDim2.new(0, 18, 0, 0)
+ItemCostText.Text = "1,599"
+ItemCostText.TextColor3 = Color3.fromRGB(255, 255, 255)
+ItemCostText.Font = Enum.Font.GothamMedium
+ItemCostText.TextSize = 15
+ItemCostText.TextXAlignment = Enum.TextXAlignment.Left
+ItemCostText.BackgroundTransparency = 1
+ItemCostText.ZIndex = 201
+ItemCostText.Parent = CostContainer
+
+local BuyButton = Instance.new("TextButton")
+BuyButton.Size = UDim2.new(1, -40, 0, 44) 
+BuyButton.Position = UDim2.new(0, 20, 1, -64)
+BuyButton.BackgroundColor3 = Color3.fromRGB(12, 28, 80) 
+BuyButton.Text = ""
+BuyButton.ClipsDescendants = true
+BuyButton.AutoButtonColor = false
+BuyButton.ZIndex = 200
+BuyButton.Parent = BuyPrompt
+
+local BuyButtonCorner = Instance.new("UICorner")
+BuyButtonCorner.CornerRadius = UDim.new(0, 10)
+BuyButtonCorner.Parent = BuyButton
+
+local BlueFillBar = Instance.new("Frame")
+BlueFillBar.Size = UDim2.new(0, 0, 1, 0) 
+BlueFillBar.Position = UDim2.new(0, 0, 0, 0)
+BlueFillBar.BackgroundColor3 = Color3.fromRGB(22, 53, 155) 
+BlueFillBar.BorderSizePixel = 0
+BlueFillBar.ZIndex = 201
+BlueFillBar.Parent = BuyButton
+
+local FillBarCorner = Instance.new("UICorner")
+FillBarCorner.CornerRadius = UDim.new(0, 10)
+FillBarCorner.Parent = BlueFillBar
+
+local BuyTextOverlay = Instance.new("TextLabel")
+BuyTextOverlay.Size = UDim2.new(1, 0, 1, 0)
+BuyTextOverlay.BackgroundTransparency = 1
+BuyTextOverlay.Text = "Buy"
+BuyTextOverlay.TextColor3 = Color3.fromRGB(255, 255, 255)
+BuyTextOverlay.Font = Enum.Font.GothamBold
+BuyTextOverlay.TextSize = 15
+BuyTextOverlay.ZIndex = 202
+BuyTextOverlay.Parent = BuyButton
+
+--- ==========================================
+--- 3. SUCCESS PROMPT
+--- ==========================================
+local SuccessPrompt = Instance.new("Frame")
+SuccessPrompt.Size = UDim2.new(0, 480, 0, 230) 
+SuccessPrompt.Position = UDim2.new(0.5, -240, 0.5, -115) 
+SuccessPrompt.BackgroundColor3 = Color3.fromRGB(15, 17, 22)
+SuccessPrompt.BackgroundTransparency = 0
+SuccessPrompt.BorderSizePixel = 0
+SuccessPrompt.ZIndex = 300
+SuccessPrompt.Visible = false
+SuccessPrompt.Parent = ScreenGui
+
+local SuccessCorner = Instance.new("UICorner")
+SuccessCorner.CornerRadius = UDim.new(0, 14)
+SuccessCorner.Parent = SuccessPrompt
+
+local SuccessTitle = Instance.new("TextLabel")
+SuccessTitle.Size = UDim2.new(1, -44, 0, 50)
+SuccessTitle.Position = UDim2.new(0, 20, 0, 10)
+SuccessTitle.Text = "Purchase completed"
+SuccessTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+SuccessTitle.Font = Enum.Font.GothamBold
+SuccessTitle.TextSize = 22
+SuccessTitle.TextXAlignment = Enum.TextXAlignment.Left
+SuccessTitle.BackgroundTransparency = 1
+SuccessTitle.ZIndex = 300
+SuccessTitle.Parent = SuccessPrompt
+
+local SuccessPromptCloseBtn = Instance.new("TextButton")
+SuccessPromptCloseBtn.Size = UDim2.new(0, 24, 0, 24)
+SuccessPromptCloseBtn.Position = UDim2.new(1, -44, 0, 23)
+SuccessPromptCloseBtn.BackgroundTransparency = 1
+SuccessPromptCloseBtn.Text = "X"
+SuccessPromptCloseBtn.TextColor3 = Color3.fromRGB(180, 185, 195)
+SuccessPromptCloseBtn.Font = Enum.Font.GothamMedium
+SuccessPromptCloseBtn.TextSize = 16
+SuccessPromptCloseBtn.ZIndex = 301
+SuccessPromptCloseBtn.Parent = SuccessPrompt
+
+local CheckCircleContainer = Instance.new("Frame")
+CheckCircleContainer.Name = "CheckCircleContainer"
+CheckCircleContainer.Size = UDim2.new(0, 36, 0, 36)
+CheckCircleContainer.Position = UDim2.new(0.5, -18, 0, 65)
+CheckCircleContainer.BackgroundTransparency = 1 
+CheckCircleContainer.ZIndex = 310
+CheckCircleContainer.Parent = SuccessPrompt
+
+local InnerWhiteCircleOutline = Instance.new("Frame")
+InnerWhiteCircleOutline.Size = UDim2.new(1, 0, 1, 0)
+InnerWhiteCircleOutline.BackgroundColor3 = Color3.fromRGB(15, 17, 22) 
+InnerWhiteCircleOutline.BorderSizePixel = 0 
+InnerWhiteCircleOutline.ZIndex = 311
+local CircleCornerAsset = Instance.new("UICorner")
+CircleCornerAsset.CornerRadius = UDim.new(1, 0)
+CircleCornerAsset.Parent = InnerWhiteCircleOutline
+InnerWhiteCircleOutline.Parent = CheckCircleContainer
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 2.5
+UIStroke.Color = Color3.fromRGB(255, 255, 255)
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Parent = InnerWhiteCircleOutline
+
+local CheckSymbol = Instance.new("TextLabel")
+CheckSymbol.Size = UDim2.new(1, 0, 1, 0)
+CheckSymbol.Position = UDim2.new(0, 0, 0, -1)
+CheckSymbol.Text = "✓"
+CheckSymbol.TextColor3 = Color3.fromRGB(255, 255, 255) 
+CheckSymbol.Font = Enum.Font.GothamBold
+CheckSymbol.TextSize = 18
+CheckSymbol.BackgroundTransparency = 1
+CheckSymbol.ZIndex = 312
+CheckSymbol.Parent = InnerWhiteCircleOutline
+
+local SuccessDescText = Instance.new("TextLabel")
+SuccessDescText.Size = UDim2.new(1, -44, 0, 25)
+SuccessDescText.Position = UDim2.new(0, 22, 0, 112) 
+SuccessDescText.Text = "You have successfully bought Admin Treadmill - Gift."
+SuccessDescText.TextColor3 = Color3.fromRGB(200, 205, 215) 
+SuccessDescText.Font = Enum.Font.GothamMedium
+SuccessDescText.TextSize = 14
+SuccessDescText.BackgroundTransparency = 1
+SuccessDescText.ZIndex = 300
+SuccessPrompt.Active = true
+SuccessDescText.Parent = SuccessPrompt
+
+local OkConfirmBtn = Instance.new("TextButton")
+OkConfirmBtn.Size = UDim2.new(1, -40, 0, 44)
+OkConfirmBtn.Position = UDim2.new(0, 20, 1, -64)
+OkConfirmBtn.BackgroundColor3 = Color3.fromRGB(22, 53, 155) 
+OkConfirmBtn.Text = "OK"
+OkConfirmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+OkConfirmBtn.Font = Enum.Font.GothamBold
+OkConfirmBtn.TextSize = 15
+OkConfirmBtn.AutoButtonColor = false
+OkConfirmBtn.ZIndex = 300
+OkConfirmBtn.Parent = SuccessPrompt
+
+local OkCornerAsset = Instance.new("UICorner")
+OkCornerAsset.CornerRadius = UDim.new(0, 10)
+OkCornerAsset.Parent = OkConfirmBtn
+
+--- ==========================================
+--- 4. SYSTEM INTERACTION LOGIC
+--- ==========================================
+local menuVisible = true
+local lineAnimationFinished = false
+local spooferEnabled = true
+local currentTargetUser = ""
+
+-- Format utility helper function
+local function formatNumber(val)
+	return tostring(val):reverse():gsub("%d%d%d", "%1,"):reverse():gsub("^,", "")
+end
+
+-- UNIVERSAL CORE SYSTEM BYPASS AUDIO FUNCTION
+local function playMoneySound()
+	local alternativeSound = SoundService:FindFirstChildOfClass("Sound") or 
+	                         (LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Sound", true)) or
+	                         workspace:FindFirstChildOfClass("Sound", true)
+	
+	if alternativeSound then
+		local s = alternativeSound:Clone()
+		s.SoundId = "rbxassetid://9114223190"
+		s.Volume = 2
+		s.Parent = ScreenGui
+		s:Play()
+		task.delay(3, function() s:Destroy() end)
+	else
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://9114223190"
+		s.Volume = 2
+		s.Parent = ScreenGui
+		s:Play()
+		task.delay(3, function() s:Destroy() end)
+	end
+end
+
+-- Menu Toggler (P Key)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	if input.KeyCode == Enum.KeyCode.P then
+		menuVisible = not menuVisible
+		if menuVisible then
+			MainFrame.Visible = true
+			MainFrame:TweenPosition(UDim2.new(0.5, -280, 0.5, -200), Enum.EasingDirection.Out, Enum.EasingStyle.Quart, 0.2, true)
+		else
+			MainFrame:TweenPosition(UDim2.new(0.5, -280, 0.5, 800), Enum.EasingDirection.In, Enum.EasingStyle.Quart, 0.18, true, function()
+				MainFrame.Visible = false
+			end)
+		end
+	end
+end)
+
+-- BANNER NOTIFICATION MANAGEMENT FUNCTION
+local function triggerSuccessBanner()
+	--- Banner layout construction
+	local GiftBannerFrame = Instance.new("Frame")
+	GiftBannerFrame.Size = UDim2.new(0, 480, 0, 50) 
+	GiftBannerFrame.Position = UDim2.new(0.5, -240, 0, -60)
+	GiftBannerFrame.BackgroundTransparency = 1 
+	GiftBannerFrame.BorderSizePixel = 0
+	GiftBannerFrame.ZIndex = 999
+	GiftBannerFrame.Parent = ScreenGui
+
+	local TintBackground = Instance.new("Frame")
+	TintBackground.Size = UDim2.new(1, 0, 1, 0)
+	TintBackground.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	TintBackground.BorderSizePixel = 0
+	TintBackground.ZIndex = 999
+	TintBackground.Parent = GiftBannerFrame
+
+	local UIGradient = Instance.new("UIGradient")
+	UIGradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),       
+		NumberSequenceKeypoint.new(0.22, 0.2),  
+		NumberSequenceKeypoint.new(0.5, 0.15),  
+		NumberSequenceKeypoint.new(0.78, 0.2),  
+		NumberSequenceKeypoint.new(1, 1)        
+	})
+	UIGradient.Parent = TintBackground
+	
+	local GiftBannerText = Instance.new("TextLabel")
+	GiftBannerText.Size = UDim2.new(1, 0, 1, 0)
+	GiftBannerText.Text = "Gift sent to " .. currentTargetUser .. "!"
+	
+	-- Bright neon lime green matches native reference asset design perfectly
+	GiftBannerText.TextColor3 = Color3.fromRGB(0, 255, 120) 
+	GiftBannerText.Font = Enum.Font.GothamBold
+	GiftBannerText.TextSize = 24 
+	
+	-- Clean and distinct black outline visibility
+	GiftBannerText.TextStrokeTransparency = 0.15
+	GiftBannerText.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+	
+	GiftBannerText.BackgroundTransparency = 1
+	GiftBannerText.ZIndex = 1000
+	GiftBannerText.Parent = GiftBannerFrame
+	
+	GiftBannerFrame:TweenPosition(UDim2.new(0.5, -240, 0, 162), Enum.EasingDirection.Out, Enum.EasingStyle.Quart, 0.25, true)
+	
+	task.delay(4, function()
+		if GiftBannerFrame then
+			GiftBannerFrame:TweenPosition(UDim2.new(0.5, -240, 0, -60), Enum.EasingDirection.In, Enum.EasingStyle.Quad, 0.2, true, function() GiftBannerFrame:Destroy() end)
+		end
+	end)
+end
+
+-- Universal Screen Scanning Routine
+local function executeManualFakePurchase()
+	local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+	local discoveredText = ""
+
+	for _, gui in ipairs(playerGui:GetChildren()) do
+		if gui:IsA("ScreenGui") and gui.Name ~= "VoidHubSpooferGui" then
+			local allTextBoxes = gui:GetDescendants()
+			for _, obj in ipairs(allTextBoxes) do
+				if obj:IsA("TextBox") and obj.Text ~= "" then
+					local cleanText = obj.Text:gsub("%s+", "")
+					if cleanText ~= "" and cleanText ~= "Enterusername..." and cleanText ~= "Search" and not tonumber(cleanText) then
+						discoveredText = obj.Text
+						break
+					end
+				end
+			end
+		end
+		if discoveredText ~= "" then break end
+	end
+
+	discoveredText = discoveredText:gsub("%s+", "")
+	if discoveredText == "" or discoveredText == "Enterusername..." then
+		currentTargetUser = "Player" 
+	else
+		currentTargetUser = discoveredText
+	end
+
+	CoreGuiBlindfold.Visible = true
+	CoreGuiBlindfold.BackgroundTransparency = 1
+	TweenService:Create(CoreGuiBlindfold, TweenInfo.new(0.05, Enum.EasingStyle.Linear), {BackgroundTransparency = 0.4}):Play()
+
+	MainFrame:TweenPosition(UDim2.new(0.5, -280, 0.5, 800), Enum.EasingDirection.In, Enum.EasingStyle.Quart, 0.15, true)
+	menuVisible = false
+
+	-- Sync dynamic display balance counters
+	local textVal = CustomAmountBox.Text:gsub(",", "")
+	local currentAmt = tonumber(textVal) or 0
+	RobuxBalanceLabel.Text = formatNumber(currentAmt)
+
+	lineAnimationFinished = false
+	BuyButton.BackgroundColor3 = Color3.fromRGB(12, 28, 80) 
+	BlueFillBar.BackgroundColor3 = Color3.fromRGB(22, 53, 155) 
+	BlueFillBar.Size = UDim2.new(0, 0, 1, 0)
+	
+	BuyPrompt.Visible = true
+	BuyPrompt.BackgroundTransparency = 1
+	BuyPrompt.Position = UDim2.new(0.5, -240, 0.5, -50) 
+	
+	-- FIXED: Lowered speed of buy prompt popup to 0.65 seconds for a smoother feel
+	local popupTime = 0.65
+	local popTween = TweenService:Create(BuyPrompt, TweenInfo.new(popupTime, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+		Position = UDim2.new(0.5, -240, 0.5, -115),
+		BackgroundTransparency = 0
+	})
+	popTween:Play()
+	
+	task.wait(popupTime - 0.05)
+	
+	local fillTween = TweenService:Create(BlueFillBar, TweenInfo.new(3.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.new(1, 0, 1, 0)
+	})
+	fillTween:Play()
+	fillTween.Completed:Connect(function()
+		lineAnimationFinished = true
+	end)
+end
+
+-- Key Trigger Event Handler
+UserInputService.InputBegan:Connect(function(input, processed)
+	if UserInputService:GetFocusedTextBox() then return end 
+	if input.KeyCode == Enum.KeyCode.R and spooferEnabled then
+		task.spawn(executeManualFakePurchase)
+	end
+end)
+
+BuyButton.MouseEnter:Connect(function() 
+	if lineAnimationFinished then 
+		TweenService:Create(BlueFillBar, TweenInfo.new(0.15, Enum.EasingStyle.Linear), {BackgroundColor3 = Color3.fromRGB(35, 75, 220)}):Play() 
+	end 
+end)
+
+BuyButton.MouseLeave:Connect(function() 
+	if lineAnimationFinished then 
+		TweenService:Create(BlueFillBar, TweenInfo.new(0.15, Enum.EasingStyle.Linear), {BackgroundColor3 = Color3.fromRGB(22, 53, 155)}):Play() 
+	end 
+end)
+
+BuyButton.MouseButton1Click:Connect(function()
+	if not lineAnimationFinished then return end
+	
+	BlueFillBar.Size = UDim2.new(0, 0, 1, 0)
+	BuyButton.BackgroundColor3 = Color3.fromRGB(12, 28, 80)
+	
+	task.wait(1.50)
+	
+	local dropInfo = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	local dropTween = TweenService:Create(BuyPrompt, dropInfo, {
+		Position = UDim2.new(0.5, -240, 0.5, -65), 
+		BackgroundTransparency = 1
+	})
+	dropTween:Play()
+	
+	dropTween.Completed:Connect(function()
+		BuyPrompt.Visible = false
+		
+		SuccessPrompt.BackgroundTransparency = 1
+		SuccessPrompt.Position = UDim2.new(0.5, -240, 0.5, -65)
+		SuccessPrompt.Visible = true
+		
+		-- Play Direct Audio Sequence
+		playMoneySound()
+		
+		-- FIXED: Lowered speed of success prompt popup to 0.65 seconds for consistency
+		TweenService:Create(SuccessPrompt, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, -240, 0.5, -115),
+			BackgroundTransparency = 0
+		}):Play()
+		
+		-- FIXED: Triggers the green notification banner exactly 0.5 seconds after the purchase completes
+		task.delay(0.5, function()
+			triggerSuccessBanner()
+		end)
+	end)
+end)
+
+OkConfirmBtn.MouseEnter:Connect(function() OkConfirmBtn.BackgroundColor3 = Color3.fromRGB(35, 75, 200) end)
+OkConfirmBtn.MouseLeave:Connect(function() OkConfirmBtn.BackgroundColor3 = Color3.fromRGB(22, 53, 155) end)
+
+local function dismissSuccessAndShowBanner()
+	local textVal = CustomAmountBox.Text:gsub(",", "")
+	local currentAmt = tonumber(textVal) or 0
+	local newAmt = math.max(0, currentAmt - 1599) 
+	CustomAmountBox.Text = tostring(newAmt)
+	
+	local hideTween = TweenService:Create(SuccessPrompt, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Position = UDim2.new(0.5, -240, 0.5, -65),
+		BackgroundTransparency = 1
+	})
+	hideTween:Play()
+	
+	hideTween.Completed:Connect(function()
+		SuccessPrompt.Visible = false
+		TweenService:Create(CoreGuiBlindfold, TweenInfo.new(0.15, Enum.EasingStyle.Linear), {BackgroundTransparency = 1}):Play()
+		task.delay(0.15, function() CoreGuiBlindfold.Visible = false end)
+	end)
+end
+
+OkConfirmBtn.MouseButton1Click:Connect(dismissSuccessAndShowBanner)
+SuccessPromptCloseBtn.MouseButton1Click:Connect(dismissSuccessAndShowBanner)
+
+PromptCloseBtn.MouseButton1Click:Connect(function()
+	local hideTween = TweenService:Create(BuyPrompt, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Position = UDim2.new(0.5, -240, 0.5, -65),
+		BackgroundTransparency = 1
+	})
+	hideTween:Play()
+	hideTween.Completed:Connect(function()
+		BuyPrompt.Visible = false 
+		TweenService:Create(CoreGuiBlindfold, TweenInfo.new(0.15, Enum.EasingStyle.Linear), {BackgroundTransparency = 1}):Play()
+		task.delay(0.15, function() CoreGuiBlindfold.Visible = false end)
+	end)
+end)
+
+ToggleSwitch.MouseButton1Click:Connect(function()
+	spooferEnabled = not spooferEnabled
+	if spooferEnabled then
+		TweenService:Create(ToggleSwitch, TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(46, 204, 113)}):Play()
+		SwitchCircle:TweenPosition(UDim2.new(1, -19, 0.5, -8), Enum.EasingDirection.Out, Enum.EasingStyle.Quart, 0.15, true)
+	else
+		TweenService:Create(ToggleSwitch, TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(231, 76, 60)}):Play()
+		SwitchCircle:TweenPosition(UDim2.new(0, 3, 0.5, -8), Enum.EasingDirection.Out, Enum.EasingStyle.Quart, 0.15, true)
+	end
+end)
